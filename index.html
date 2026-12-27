@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="data:,">
+  <title>Crime Scene PS1 — Prototype</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #070d1a;
+      touch-action: none; -webkit-user-select: none; user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Nunito Sans', sans-serif;
+    }
+    #unity-canvas {
+      width: 100vw; height: 100dvh; display: block; background: #070d1a;
+      touch-action: none;
+    }
+    #loading-overlay {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: linear-gradient(180deg, #09162e 0%, #050b16 100%);
+      color: #dbe8ff; z-index: 99; transition: opacity 0.35s ease;
+    }
+    #loading-bar-bg {
+      width: 240px; height: 8px; background: rgba(255,255,255,0.14);
+      border-radius: 4px; overflow: hidden; margin-top: 14px;
+    }
+    #loading-bar-fill {
+      width: 0%; height: 100%; background: #4d96ff; transition: width 0.15s linear;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div style="font-size:18px;letter-spacing:2px;">CRIME SCENE // PS1</div>
+    <div id="loading-bar-bg"><div id="loading-bar-fill"></div></div>
+  </div>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <script src="Build/webgl-build.loader.js"></script>
+  <script>
+    const canvas = document.querySelector('#unity-canvas');
+    const bar = document.querySelector('#loading-bar-fill');
+    const overlay = document.querySelector('#loading-overlay');
+    createUnityInstance(canvas, {
+      dataUrl: 'Build/webgl-build.data.unityweb',
+      frameworkUrl: 'Build/webgl-build.framework.js.unityweb',
+      codeUrl: 'Build/webgl-build.wasm.unityweb',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: 'BlueStar',
+      productName: 'CrimeScenePS1',
+      productVersion: '0.1',
+      matchWebGLToCanvasSize: true
+    }, (progress) => {
+      bar.style.width = Math.round(progress * 100) + '%';
+    }).then(() => {
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.remove(), 400);
+    }).catch((err) => {
+      console.error('Unity WebGL init error:', err);
+      overlay.innerHTML = '<div style="color:#ff6b6b;padding:20px;text-align:center;">WebGL failed to start: ' + err + '</div>';
+    });
+  </script>
+</body>
+</html>
